@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="form-action 'none'; connect-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Journal expense ledger</title>
+<style>
+:root {
+ --background-primary:#fffcf5; --background-secondary:#f5f0e7; --background-modifier-border:#d8d1c3;
+ --text-normal:#403b34; --text-muted:#6e685e; --text-accent:#9e4c40; --interactive-accent:#994638;
+ --text-on-accent:#fff; --text-error:#a13830;
+ --font-interface:system-ui,sans-serif; --font-text:"Songti SC",Georgia,serif;
+ --font-text-size:16px;
+ --tint:color-mix(in srgb,var(--interactive-accent) 9%,var(--background-primary));
+}
+* {box-sizing:border-box}
+body {margin:0;color:var(--text-normal);background:var(--background-primary);font:var(--font-text-size)/1.55 var(--font-interface)}
+main {padding:2px 2px 6px}
+h2,p {margin:0}
+h2 {font:650 1.03em/1.35 var(--font-interface)}
+small,.empty,.check,.status {color:var(--text-muted);font-size:.88em}
+.hero,.head,.row,.barlabel,.actions {display:flex;align-items:center;gap:10px}
+.hero {margin-bottom:14px;padding:9px 14px;background:var(--tint);border-inline-start:3px solid var(--interactive-accent);border-radius:3px}
+.total {font:600 1.65em/1.25 var(--font-text);font-variant-numeric:tabular-nums}
+#count {margin-left:auto;color:var(--text-muted);font-size:.88em}
+.grid {display:grid;gap:16px}
+.card {min-width:0;padding:0 0 14px;border-bottom:1px solid var(--background-modifier-border)}
+.grid>div>.card+.card {margin-top:16px}
+.head,.barlabel {justify-content:space-between}
+.categories {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+button,input,select {font:inherit;color:inherit}
+button {cursor:pointer;background:var(--background-primary);border:1px solid var(--background-modifier-border);border-radius:5px;padding:5px 10px;font-size:.88em}
+button:hover {background:var(--background-secondary)}
+button:focus-visible,input:focus-visible,select:focus-visible {outline:2px solid var(--text-accent);outline-offset:2px}
+button:disabled {opacity:.65;cursor:default}
+.category {display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:3px}
+.category span {font-size:1.14em}
+.category strong {font-weight:500}
+.category[aria-pressed=true],.chip[aria-pressed=true] {background:var(--tint);border-color:var(--text-accent);color:var(--text-accent)}
+.chips {display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips:empty {display:none}
+.chip {border-radius:99px;padding:2px 10px}
+.fields {display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
+label {font-size:.88em}
+.fields input,.mode select,.fields select {width:100%;min-width:0;margin-top:3px;background:var(--background-primary);border:1px solid var(--background-modifier-border);border-radius:5px;padding:6px 9px;font:inherit}
+input::placeholder {color:var(--text-muted)}
+.actions {margin-top:10px}
+.save,.save:hover {background:var(--interactive-accent);color:var(--text-on-accent);border-color:var(--interactive-accent);font-weight:600;padding:5px 17px}
+.row {padding:8px 0;border-bottom:1px solid var(--background-modifier-border)}
+.row:last-child {border:0}
+.desc {flex:1;min-width:0;overflow-wrap:anywhere;font-family:var(--font-text)}
+.desc small {display:block;font:normal .8em var(--font-interface)}
+.row b,.barlabel b,.share {font-variant-numeric:tabular-nums}
+.row button {font-size:.8em}
+.row-actions {display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.row-actions .remove {color:var(--text-error)}
+.empty,#monthly {font-family:var(--font-text);margin-top:7px}
+.check {display:block;margin:8px 0}
+input[type=checkbox] {accent-color:var(--interactive-accent);vertical-align:middle}
+.status:not(:empty) {margin-top:6px}
+.status.error {color:var(--text-error)}
+summary {cursor:pointer;list-style:none}
+summary::-webkit-details-marker {display:none}
+summary.hero {display:grid;grid-template-columns:1fr 1fr auto;gap:6px 12px}
+.metric {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;min-width:0}
+.metric .total {overflow-wrap:anywhere}
+@media(max-width:540px){.metric{flex-direction:column;align-items:start}.metric .total{font-size:1.35em}}
+summary::after {content:"⌄";color:var(--text-muted)}
+details[open]>summary::after {content:"⌃"}
+.hero {margin-bottom:0}
+details[open] .hero {margin-bottom:12px}
+.month-totals {display:flex;flex-wrap:wrap;gap:2px 16px;margin-bottom:12px}
+.mode {display:block;margin:0 0 .65em;max-width:15rem}
+.category svg,.icon svg {width:18px;height:18px;stroke-width:1.7;vertical-align:middle}
+#storedFields,#legacyFields {border:0;margin:0;padding:0}
+#entryPreview {display:block;margin-top:6px;font-variant-numeric:tabular-nums}
+.project-picker {position:relative}
+.project-options {position:absolute;z-index:1;inset-inline:0;top:100%;max-height:13rem;overflow:auto;background:var(--background-primary);border:1px solid var(--background-modifier-border);border-radius:5px;padding:4px}
+.project-options button {display:block;text-align:left;width:100%;border:0}
+.project-options p {padding:4px 8px}
+[hidden] {display:none !important}
+.details-cost {font-size:.85em;color:var(--text-muted);margin-top:3px}
+.card+.card {margin-top:12px}
+@media(max-width:320px){.fields{grid-template-columns:1fr}.categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main><input id="day" type="hidden">
+<details id="daily"><summary class="hero" title="Expand entry form and transactions"><span class="metric"><span>Spending today</span><strong class="total" id="dayCash">…</strong></span><span class="metric"><span>Prepaid use today</span><strong class="total" id="dayUsed">…</strong></span></summary>
+<div class="month-totals"><small>Spending this month <strong id="monthCash">…</strong></small><small>Prepaid use this month <strong id="monthUsed">…</strong></small></div>
+<section class="card"><h2 id="formTitle">New entry</h2><form id="form">
+<div class="categories" id="cats" role="group" aria-label="Spending category"></div><div class="chips" id="chips"></div>
+<label class="mode">Entry type
+<select id="entryType">
+<option value="regular">Regular payment</option><option value="recharge">Top-up</option><option value="redeem">Deduct prepaid balance</option><option value="balance">Reconcile balance</option>
+<option id="legacyType" value="legacy" hidden disabled>Legacy prepaid entry</option>
+</select></label>
+<div id="ordinaryFields" class="fields"><label>Item<input id="item" required maxlength="80" placeholder="e.g. breakfast"></label>
+<label id="regularAmount">Amount ($)<input id="amount" inputmode="decimal" required placeholder="0.00"></label></div>
+<fieldset id="storedFields" hidden disabled>
+<div class="fields">
+<div class="project-picker" id="projectPicker">
+<label>Prepaid account<input id="project" required maxlength="80" autocomplete="off" aria-controls="projectOptions" aria-expanded="false"></label>
+<div class="project-options" id="projectOptions" role="group" aria-label="Matching prepaid accounts" hidden></div>
+</div>
+<label id="usedField">Amount deducted ($)<input id="used" inputmode="decimal" placeholder="Optional"></label>
+<label id="paidField">Cash paid ($)<input id="paid" inputmode="decimal" required></label>
+<label id="creditField">Credit added ($)<input id="credit" inputmode="decimal" placeholder="Defaults to cash paid"></label>
+<label id="balanceField" hidden>Verified balance ($)<input id="balance" inputmode="decimal" placeholder="0.00" disabled></label>
+</div>
+<fieldset id="legacyFields" hidden disabled><div class="fields">
+<label>Top-up payment date<select id="legacyFunding"><option value="unknown">Needs review</option><option value="today">Same day</option><option value="earlier">Earlier</option></select></label>
+<label>Extra payment ($)<input id="extra" inputmode="decimal" placeholder="0.00"></label>
+<label>Extra payment item<input id="extraItem" maxlength="80" placeholder="e.g. service fee"></label>
+</div></fieldset>
+<small id="entryPreview" aria-live="polite"></small></fieldset>
+<div class="actions"><button class="save" type="submit" id="save">Save entry</button><button class="cancel" type="button" id="cancel" hidden>Cancel edit</button></div></form></section>
+<section class="card"><h2>Transactions</h2><div id="list"></div></section></details>
+<p class="status" role="status" id="status"></p></main><script>
+'use strict';
+/* LEDGER_FUNCTIONS */
+const iconMarkup=/* CATEGORY_ICONS */ {};
+const categories=Object.keys(iconMarkup);
+const el=id=>document.getElementById(id);
+const type=()=>el('entryType').value;
+const itemField=()=>el(type()==='regular'?'item':'project');
+let active='Meals', editing=null;
+let projects=[], savedRows=[], balances={};
+let monthIncomplete=false;
+const pending=new Map();
+let seq=0;
+
+function node(tag, content, cls) {
+ const n=document.createElement(tag);
+ if(content!==undefined) n.textContent=content;
+ if(cls) n.className=cls;
+ return n;
+}
+function glyph(name) {
+ const span=node('span',undefined,'icon');
+ span.setAttribute('aria-hidden','true');
+ span.innerHTML=iconMarkup[name] || '';
+ return span;
+}
+function status(message, error=false) {
+ el('status').textContent=message;
+ el('status').classList.toggle('error',error);
+}
+function receive(data) {
+ el('day').value=data.day;
+ savedRows=data.rows;
+ projects=data.projects;
+ balances=data.balances;
+ monthIncomplete=data.monthIncomplete;
+}
+function request(type, args={}) {
+ return new Promise((resolve,reject)=>{
+  const id=++seq;
+  pending.set(id,{resolve,reject});
+  parent.postMessage({channel:'diary-expenses',type,request:id,...args},'*');
+ });
+}
+window.addEventListener('message', event=>{
+ if(event.source!==parent || event.data?.channel!=='diary-expenses') return;
+ const data=event.data;
+ if(data.type==='theme') {
+  const root=document.documentElement;
+  for(const [name,value] of Object.entries(data.tokens)) root.style.setProperty('--'+name,value);
+  root.style.colorScheme=data.dark?'dark':'light';
+  return;
+ }
+ if(data.type==='update') {
+  if(data.error) {showLoadError(data.error);return;}
+  receive(data);
+  render();
+  if(!el('projectOptions').hidden && document.activeElement===el('project')) showProjects();
+  return;
+ }
+ const task=pending.get(data.request);
+ if(!task) return;
+ pending.delete(data.request);
+ if(data.error) task.reject(Error(data.error));
+ else {
+  if(data.day) receive(data);
+  task.resolve(data);
+ }
+});
+
+function choose(name) {
+ active=name;
+ for(const b of el('cats').children) b.setAttribute('aria-pressed',String(b.dataset.name===active));
+ el('chips').replaceChildren();
+ if(name==='Meals') {
+  for(const text of ['Breakfast','Lunch','Dinner','Custom']) {
+   const button=node('button',text,'chip');
+   button.type='button';
+   button.onclick=()=>{
+    el('item').value=text==='Custom'?'':text;
+    el(text==='Custom'?'item':'amount').focus();
+   };
+   el('chips').append(button);
+  }
+ }
+ el('item').placeholder=name==='Meals'?'e.g. breakfast':'Enter a description';
+}
+for(const name of categories) {
+ const button=node('button',undefined,'category');
+ button.type='button';
+ button.dataset.name=name;
+ button.append(glyph(name),node('strong',name));
+ button.onclick=()=>{choose(name);itemField().focus();};
+ el('cats').append(button);
+}
+
+function exactProject(value) {
+ const key=normalizedName(value) || value.trim();
+ return projects.find(project=>(normalizedName(project.name) || project.name)===key);
+}
+function setProjectListOpen(open) {
+ el('projectOptions').hidden=!open;
+ el('project').setAttribute('aria-expanded',String(open));
+}
+function selectProject(name, category) {
+ el('project').value=name;
+ choose(category);
+ el(type()==='recharge'?'paid':type()==='balance'?'balance':'used').focus();
+ setProjectListOpen(false);
+ preview();
+}
+function showProjects() {
+ if(type()==='legacy' || type()==='regular') return;
+ const query=el('project').value.trim();
+ const matches=projects.map(project=>({project,rank:searchRank(project.name,query)}))
+  .filter(match=>match.rank>=0).sort((a,b)=>a.rank-b.rank).slice(0,10);
+ const options=el('projectOptions');
+ options.replaceChildren();
+ for(const {project} of matches) {
+  const button=node('button',project.name+' · '+project.category);
+  button.type='button';
+  button.onclick=()=>selectProject(project.name,project.category);
+  options.append(button);
+ }
+ if(query && type()==='recharge' && !exactProject(query)) {
+  const button=node('button','Create “'+query+'”');
+  button.type='button';
+  button.onclick=()=>selectProject(query,active);
+  options.append(button);
+ }
+ if(!options.children.length) options.append(node('p',query?'No matching prepaid accounts.':'No prepaid accounts yet.','empty'));
+ setProjectListOpen(true);
+}
+el('project').onfocus=el('project').oninput=showProjects;
+el('projectPicker').onfocusout=event=>{
+ if(!el('projectPicker').contains(event.relatedTarget)) setProjectListOpen(false);
+};
+el('projectPicker').onkeydown=event=>{
+ if(type()==='legacy') return;
+ if(event.key==='Escape') {
+  el('project').focus();
+  setProjectListOpen(false);
+  event.preventDefault();
+  return;
+ }
+ if(event.key!=='ArrowDown' && event.key!=='ArrowUp') return;
+ event.preventDefault();
+ if(el('projectOptions').hidden) showProjects();
+ const buttons=[...el('projectOptions').querySelectorAll('button')];
+ const index=buttons.indexOf(document.activeElement);
+ const next=event.key==='ArrowDown'?index+1:(index<0?buttons.length-1:index-1);
+ (buttons[next] || el('project')).focus();
+};
+
+function cents(id, optional=false) {
+ const value=el(id).value.trim();
+ if(optional && !value) return 0;
+ if(!/^\d{1,9}(\.\d{1,2})?$/.test(value)) throw Error('Enter a nonnegative amount with up to two decimal places.');
+ return Math.round(Number(value)*100);
+}
+function legacyPayment() {
+ const paid=cents('paid'), credit=cents('credit'), used=cents('used'), extra=cents('extra',true);
+ if(!credit || used>credit) throw Error('Credit must be positive. The deduction cannot exceed it.');
+ const extraItem=el('extraItem').value.trim();
+ if(extra && !extraItem) throw Error('Describe the extra payment.');
+ const payment={paid,credit,used,extra,extraItem};
+ const funding=el('legacyFunding').value;
+ if(funding!=='unknown') payment.rechargedToday=funding==='today';
+ return payment;
+}
+function storedPayment() {
+ const mode=type();
+ if(mode==='balance') return {type:mode,balance:cents('balance')};
+ const used=cents('used',mode==='recharge');
+ if(mode==='redeem') {
+  if(!used) throw Error('Enter a deduction above zero.');
+  return {type:mode,used};
+ }
+ const paid=cents('paid');
+ const credit=el('credit').value.trim()?cents('credit'):paid;
+ if(!credit) throw Error('Enter a credit amount above zero.');
+ return {type:mode,paid,credit,used};
+}
+function preview() {
+ if(type()==='regular') return;
+ if(type()==='balance') {
+  el('entryPreview').textContent='Enter the actual balance after entries already logged today. Future top-ups and deductions start here.';
+  return;
+ }
+ try {
+  const entry=type()==='legacy'?{prepaid:legacyPayment()}:{stored:storedPayment()};
+  el('entryPreview').textContent='Cash paid '+money(cashOutlay(entry))+' · Prepaid used '+money(storedUse(entry));
+ } catch {el('entryPreview').textContent='';}
+}
+function configure() {
+ const mode=type();
+ const ordinary=mode==='regular';
+ const redeem=mode==='redeem';
+ const calibrating=mode==='balance';
+ const legacy=mode==='legacy';
+ el('ordinaryFields').hidden=!ordinary;
+ el('item').disabled=el('amount').disabled=!ordinary;
+ el('storedFields').hidden=el('storedFields').disabled=ordinary;
+ el('legacyFields').hidden=el('legacyFields').disabled=!legacy;
+ el('paidField').hidden=el('creditField').hidden=redeem||calibrating;
+ el('paid').disabled=el('credit').disabled=redeem||calibrating;
+ el('usedField').hidden=el('used').disabled=calibrating;
+ el('balanceField').hidden=el('balance').disabled=!calibrating;
+ el('balance').required=calibrating;
+ el('used').required=redeem||legacy;
+ el('credit').required=legacy;
+ el('used').placeholder=mode==='recharge'?'Optional':'0.00';
+ el('project').placeholder=redeem||calibrating?'Search prepaid accounts':'Search accounts or enter a new name';
+ el('chips').hidden=!ordinary;
+ setProjectListOpen(false);
+ preview();
+}
+el('entryType').onchange=()=>{
+ if(type()==='legacy') el('project').value=editing.item;
+ configure();
+ itemField().focus();
+ if(el('projectOptions').hidden) showProjects();
+};
+el('storedFields').oninput=preview;
+el('legacyFunding').onchange=preview;
+function reset() {
+ editing=null;
+ el('form').reset();
+ el('legacyType').hidden=el('legacyType').disabled=true;
+ choose(active);
+ configure();
+ el('formTitle').textContent='New entry';
+ el('save').textContent='Save entry';
+ el('cancel').hidden=true;
+}
+function edit(row) {
+ reset();
+ editing=row;
+ choose(row.category);
+ const payment=row.stored ?? row.prepaid;
+ if(payment) {
+  el('project').value=row.item;
+  for(const field of ['paid','credit','used','extra','balance']) {
+   if(payment[field]!==undefined) el(field).value=(payment[field]/100).toFixed(2);
+  }
+  if(row.prepaid) {
+   el('legacyType').hidden=el('legacyType').disabled=false;
+   el('extraItem').value=payment.extraItem;
+   el('legacyFunding').value=payment.rechargedToday===undefined?'unknown':(payment.rechargedToday?'today':'earlier');
+  }
+  el('entryType').value=row.stored?.type ?? 'legacy';
+ } else {
+  el('item').value=row.item;
+  el('amount').value=(row.cents/100).toFixed(2);
+ }
+ configure();
+ el('formTitle').textContent='Edit this entry';
+ el('save').textContent='Save changes';
+ el('cancel').hidden=false;
+ el(row.stored?.type==='balance'?'balance':payment?'used':'amount').focus();
+ status('');
+}
+function showLoadError(message) {
+ for(const id of ['dayCash','dayUsed','monthCash','monthUsed']) el(id).textContent='Needs review';
+ status(message,true);
+}
+function totalText(rows, amount) {
+ return money(rows.reduce((total,row)=>total+amount(row),0));
+}
+function balanceText(entry) {
+ const balance=balances[entry.id];
+ return balance==null?'Balance needs review':'Remaining balance '+money(balance);
+}
+async function removeEntry(entry, button) {
+ button.disabled=true;
+ try {
+  const {deleted}=await request('delete',{entry});
+  if(!deleted) return;
+  if(editing?.id===entry.id) reset();
+  render();
+  status('Deleted · '+entry.item);
+ } catch(error) {status(error.message,true);}
+ finally {button.disabled=false;}
+}
+function render() {
+ el('monthCash').textContent=monthIncomplete?'Needs review':totalText(savedRows,cashOutlay);
+ el('monthUsed').textContent=monthIncomplete?'Needs review':totalText(savedRows,storedUse);
+ const list=el('list');
+ list.replaceChildren();
+ const daily=savedRows.filter(row=>row.date===el('day').value);
+ el('dayCash').textContent=totalText(daily,cashOutlay);
+ el('dayUsed').textContent=totalText(daily,storedUse);
+ if(!daily.length) list.append(node('p','No spending recorded for this date.','empty'));
+ for(const entry of daily) {
+  const row=node('div',undefined,'row');
+  const description=node('div',projectName(entry),'desc');
+  description.append(node('small',entry.category));
+  const calibrated=entry.stored?.type==='balance';
+  if(entry.stored || entry.prepaid) {
+   for(const detail of paymentDetails(entry)) {
+    const amount=detail.kind==='Balance use'?money(detail.used):(detail.cash?money(detail.cash):'');
+    description.append(node('div',[detail.kind,amount,detail.note].filter(Boolean).join(' · '),'details-cost'));
+   }
+   description.append(node('div',(calibrated?'Balance adjustment · ':'')+balanceText(entry),'details-cost'));
+  }
+  const button=node('button','Edit');
+  button.type='button';
+  button.onclick=()=>edit(entry);
+  row.append(glyph(entry.category),description);
+  if(!calibrated) row.append(node('b',money(cashOutlay(entry))));
+  const actions=node('div',undefined,'row-actions');
+  actions.append(button);
+  if(!calibrated) {
+   const remove=node('button','Delete','remove');
+   remove.type='button';
+   remove.setAttribute('aria-label','Delete '+entry.item+' (entire entry)');
+   remove.onclick=()=>removeEntry(entry,remove);
+   actions.append(remove);
+  }
+  row.append(actions);
+  list.append(row);
+ }
+}
+el('form').onsubmit=async event=>{
+ event.preventDefault();
+ if(el('save').disabled) return;
+ try {
+  const item=itemField().value.trim();
+  if(!item) throw Error('Enter a description.');
+  const id=editing?.id||[...crypto.getRandomValues(new Uint32Array(4))].map(v=>v.toString(16).padStart(8,'0')).join('');
+  const entry={id,date:el('day').value,category:active,item};
+  if(type()==='legacy') entry.prepaid=legacyPayment();
+  else if(type()==='regular') {
+   entry.cents=cents('amount');
+   if(!entry.cents) throw Error('Enter an amount above zero.');
+  } else {
+   const existing=exactProject(item);
+   if(type()!=='recharge' && !existing) {
+    el('project').focus();
+    throw Error('Select an existing prepaid account from the results.');
+   }
+   entry.item=existing?.name ?? item;
+   if(existing && !editing) entry.category=existing.category;
+   entry.stored=storedPayment();
+  }
+  el('save').disabled=true;
+  await request('save',{entry,previous:editing});
+  reset();
+  render();
+  let amounts='Cash paid '+money(cashOutlay(entry));
+  if(entry.stored?.type==='balance') amounts='Balance reconciled · '+balanceText(entry);
+  else if(entry.stored || entry.prepaid) amounts+=' · Prepaid used '+money(storedUse(entry))+' · '+balanceText(entry);
+  status('Saved · '+entry.item+' · '+amounts);
+  el('item').focus();
+ } catch(error) {status(error.message,true);}
+ finally {el('save').disabled=false;}
+};
+el('daily').ontoggle=()=>{if(!el('daily').open) status('');};
+el('cancel').onclick=()=>{reset();status('');};
+choose('Meals');
+configure();
+el('save').disabled=true;
+request('load').then(()=>{render();el('save').disabled=false;}).catch(error=>showLoadError(error.message));
+const main=document.querySelector('main');
+const measure=()=>parent.postMessage({channel:'diary-expenses',type:'size',height:Math.ceil(main.getBoundingClientRect().height)+4},'*');
+new ResizeObserver(measure).observe(main);
+</script></html>

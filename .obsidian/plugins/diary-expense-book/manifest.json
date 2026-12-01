@@ -1,0 +1,9 @@
+{
+  "id": "diary-expense-book",
+  "name": "Journal Expense Ledger",
+  "version": "0.2.1",
+  "minAppVersion": "1.5.0",
+  "description": "Log journal expenses, reconcile prepaid balances, and browse spending across months.",
+  "author": "AI Knowledge Vault",
+  "isDesktopOnly": false
+}

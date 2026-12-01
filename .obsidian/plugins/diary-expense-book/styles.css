@@ -1,0 +1,37 @@
+.expense-month{border-block:1px solid var(--background-modifier-border);padding:1em 0;font-family:var(--font-interface);container-type:inline-size}
+.expense-month .expense-heading,.expense-month .expense-tabs,.expense-month .expense-category,.expense-month .expense-filter{display:flex;align-items:center;gap:.5rem}
+.expense-month .expense-heading{justify-content:space-between;flex-wrap:wrap}
+.expense-month small{font-size:.84em;color:var(--text-muted)}
+.expense-month .expense-heading strong{display:block;font:600 1.85em/1.25 var(--font-text);font-variant-numeric:tabular-nums}
+.expense-month .expense-tabs{gap:2px;background:var(--background-secondary);padding:3px;border-radius:var(--radius-s)}
+.expense-month .expense-tabs button{background:transparent;box-shadow:none;color:var(--text-muted)}
+.expense-month .expense-tabs [aria-pressed=true]{background:var(--background-primary);color:var(--text-accent);box-shadow:0 0 0 1px var(--background-modifier-border)}
+.expense-month .expense-filter{font-size:.85em;margin-block:.85em;color:var(--text-muted)}
+.expense-month .expense-plot{margin-top:1em}
+.expense-month .expense-line{display:grid;grid-template-columns:minmax(5em,1fr) auto 3.6em;align-items:center;gap:.35em .7em;padding:.55em 0;border-bottom:1px solid var(--background-modifier-border);font-variant-numeric:tabular-nums}
+.expense-month .expense-line small{text-align:right}
+.expense-month .expense-category svg{width:1.1em;height:1.1em;stroke:var(--ink);stroke-width:1.8}
+.expense-month .expense-category-button{justify-self:start;background:transparent;box-shadow:none;color:var(--text-accent);padding:0 .25em}
+.expense-month .expense-category-button:hover{text-decoration:underline}
+.expense-month .expense-ruler{grid-column:1/-1;background:repeating-linear-gradient(to right,var(--background-modifier-border) 0 1px,transparent 1px 25%);height:10px}
+.expense-month .expense-ruler div{background:var(--ink);height:100%;border-radius:0 2px 2px 0}
+.expense-month .pie{display:grid;grid-template-columns:minmax(110px,.7fr) minmax(185px,1.3fr);gap:1.4em;align-items:center}
+.expense-month .expense-ring{width:min(100%,190px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;justify-self:center}
+.expense-month .expense-ring>div{width:64%;aspect-ratio:1;background:var(--background-primary);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.expense-month .expense-ring b{font:600 1.1em var(--font-text);max-width:100%;overflow-wrap:anywhere}
+.expense-month .expense-details{margin-top:1.4em;padding-top:.8em;border-top:1px solid var(--background-modifier-border)}
+.expense-details h3{margin:0 0 .7em}
+.expense-details .expense-detail-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:.6em .8em}
+.expense-details .expense-detail-filters label{display:grid;gap:.25em;font-size:.85em;color:var(--text-muted)}
+.expense-details .expense-detail-filters :is(input,select){width:100%;max-width:100%;min-width:0}
+.expense-details .expense-detail-warning{font-size:.88em;color:var(--text-muted)}
+.expense-details .expense-detail-warning:empty{display:none}
+.expense-details .expense-detail-totals{font-size:.88em;font-variant-numeric:tabular-nums;margin:.9em 0 .6em}
+.expense-details .expense-detail-scroll{overflow-x:auto}
+.expense-details .expense-detail-table{width:100%;table-layout:auto;margin:0;font-variant-numeric:tabular-nums}
+.expense-details .expense-detail-table td small{display:block;overflow-wrap:anywhere;color:var(--text-muted)}
+.expense-details .expense-detail-table :is(td,th):nth-child(n+3){text-align:right}
+.expense-details .expense-detail-table td:first-child{white-space:nowrap}
+.expense-details .expense-detail-table td:nth-child(n+5){white-space:nowrap}
+.expense-details .expense-delete{color:var(--text-error);font-size:.85em}
+@container (max-width:390px){.expense-month .pie{grid-template-columns:1fr;gap:.6em}.expense-month .expense-ring{width:145px}}

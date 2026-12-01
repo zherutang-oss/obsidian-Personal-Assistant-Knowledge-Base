@@ -1,0 +1,6 @@
+{
+  "folder": "00.Personal/Journal",
+  "format": "YYYY/MM/YYYY-MM-DD",
+  "template": "09.System/Templates/Daily note.md",
+  "autorun": false
+}
