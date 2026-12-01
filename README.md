@@ -1,12 +1,12 @@
-# AI Knowledge Vault
+# obsidian-Personal Assistant Knowledge Base
 
 An Obsidian and Codex starter vault for keeping a journal, tracking commitments, learning from practice, managing projects, and reviewing progress. Your confirmed experiences and preferences help the assistant pick up work where you left it.
 
-[User guide](User-Guide.md) · [Chinese edition](https://github.com/zherutang-oss/obsidian-codex-starter/tree/main)
+[User guide](User-Guide.md) · [Chinese edition](https://github.com/zherutang-oss/obsidian-Personal-Assistant-Knowledge-Base/tree/main)
 
 ## Get started
 
-1. [Download this English edition](https://github.com/zherutang-oss/obsidian-codex-starter/archive/refs/heads/english.zip) and unzip it. Open the folder containing this README as a vault in Obsidian.
+1. [Download this English edition](https://github.com/zherutang-oss/obsidian-Personal-Assistant-Knowledge-Base/archive/refs/heads/english.zip) and unzip it. Open the folder containing this README as a vault in Obsidian.
 2. Open the same folder in Codex. Say **“Read AGENTS.md and walk me through a day using the fictional example.”**
 3. Start at the [Personal home](00.Personal/README.md). Follow the [plugin instructions](09.System/Third-party/Plugins.md) to enable the task, flashcard, and expense views.
 

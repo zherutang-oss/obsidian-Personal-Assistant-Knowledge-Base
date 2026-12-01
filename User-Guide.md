@@ -1,4 +1,4 @@
-# AI Knowledge Vault · User guide
+# obsidian-Personal Assistant Knowledge Base · User guide
 
 The personal area connects a daily event to a next step, a later check-in, and a monthly review. This guide uses a fictional desk-lighting exercise with example dates and spending.
 
