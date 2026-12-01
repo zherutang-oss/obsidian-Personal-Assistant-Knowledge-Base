@@ -1,6 +1,6 @@
-# AI 知识库
+# obsidian-Personal Assistant Knowledge Base
 
-[English edition](https://github.com/zherutang-oss/obsidian-codex-starter/tree/english) · [Download the English vault](https://github.com/zherutang-oss/obsidian-codex-starter/archive/refs/heads/english.zip)
+[English edition](https://github.com/zherutang-oss/obsidian-Personal-Assistant-Knowledge-Base/tree/english) · [Download the English vault](https://github.com/zherutang-oss/obsidian-Personal-Assistant-Knowledge-Base/archive/refs/heads/english.zip)
 
 这是一套围绕使用者建立的个人知识库。你负责说清自己的处境、想要的帮助和真实经历，AI 帮你把它们整理成可修正的档案，再据此协助行动、学习、做项目和复盘。
 
